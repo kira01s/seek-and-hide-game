@@ -1,26 +1,138 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #050505;
+  --foreground: #ededed;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-bone: #ece8de;
+  --color-beam: #ffd98a;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-oswald);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+::selection {
+  background: #dc2626;
+  color: #fff;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+/* ---------- titlu cu glitch ---------- */
+
+.glitch {
+  position: relative;
+  text-shadow: 0 0 18px rgba(255, 231, 176, 0.25);
+  animation: glitch-flicker 4s infinite steps(1);
+}
+
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  clip-path: inset(100% 0 0 0);
+}
+
+.glitch::before {
+  color: #ff1f3d;
+  animation: glitch-a 4s infinite steps(1);
+}
+
+.glitch::after {
+  color: #19e6ff;
+  animation: glitch-b 4s infinite steps(1);
+}
+
+/* rafale scurte de glitch, restul timpului textul sta linistit */
+@keyframes glitch-a {
+  0%, 78%, 100% { clip-path: inset(100% 0 0 0); transform: none; }
+  80% { clip-path: inset(10% 0 60% 0); transform: translate(-6px, -2px); }
+  83% { clip-path: inset(55% 0 20% 0); transform: translate(5px, 1px); }
+  86% { clip-path: inset(30% 0 45% 0); transform: translate(-3px, 2px); }
+  89% { clip-path: inset(100% 0 0 0); transform: none; }
+  95% { clip-path: inset(70% 0 5% 0); transform: translate(4px, 0); }
+  97% { clip-path: inset(100% 0 0 0); transform: none; }
+}
+
+@keyframes glitch-b {
+  0%, 79%, 100% { clip-path: inset(100% 0 0 0); transform: none; }
+  81% { clip-path: inset(60% 0 15% 0); transform: translate(6px, 2px); }
+  84% { clip-path: inset(5% 0 70% 0); transform: translate(-5px, -1px); }
+  87% { clip-path: inset(40% 0 35% 0); transform: translate(3px, -2px); }
+  90% { clip-path: inset(100% 0 0 0); transform: none; }
+  96% { clip-path: inset(20% 0 65% 0); transform: translate(-4px, 0); }
+  98% { clip-path: inset(100% 0 0 0); transform: none; }
+}
+
+@keyframes glitch-flicker {
+  0%, 79%, 91%, 100% { opacity: 1; transform: none; }
+  80% { opacity: 0.85; transform: skewX(-4deg); }
+  84% { opacity: 1; transform: skewX(3deg); }
+  88% { opacity: 0.7; transform: none; }
+}
+
+/* ---------- indicator REC ---------- */
+
+.rec-dot {
+  animation: rec-blink 1s infinite steps(1);
+}
+
+@keyframes rec-blink {
+  50% { opacity: 0; }
+}
+
+/* ---------- graunte + linii de scanare ---------- */
+
+.film-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  pointer-events: none;
+  /* liniile de scanare */
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.016) 0 1px,
+    transparent 1px 3px
+  );
+}
+
+/* grauntele: o textura SVG mica, repetata; se misca doar prin transform, deci ramane pe GPU */
+.film-overlay::before {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.07;
+  will-change: transform;
+  animation: grain 0.8s infinite steps(1);
+}
+
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  17% { transform: translate(-5%, -8%); }
+  33% { transform: translate(7%, 3%); }
+  50% { transform: translate(-9%, 6%); }
+  67% { transform: translate(4%, -10%); }
+  83% { transform: translate(10%, 8%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film-overlay::before,
+  .glitch,
+  .glitch::before,
+  .glitch::after,
+  .rec-dot {
+    animation: none;
+  }
 }
