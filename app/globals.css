@@ -136,3 +136,35 @@ body {
     animation: none;
   }
 }
+
+/* ---------- banda "a fost prins" din joc ---------- */
+
+.banner {
+  animation: banner 2.8s ease-out forwards;
+}
+
+@keyframes banner {
+  0% { opacity: 0; clip-path: inset(50% 0 50% 0); }
+  10% { opacity: 1; clip-path: inset(0 0 0 0); }
+  80% { opacity: 1; clip-path: inset(0 0 0 0); }
+  100% { opacity: 0; clip-path: inset(0 0 0 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner { animation-name: banner-fade; }
+}
+
+@keyframes banner-fade {
+  0%, 85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* panoul de final apare dupa ce se termina banda */
+.appear-late {
+  animation: appear 0.4s 2.4s both;
+}
+
+@keyframes appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
