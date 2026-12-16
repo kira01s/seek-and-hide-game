@@ -9,9 +9,9 @@ import { MAPS } from "./level/maps";
 import { MODIFIERS } from "./hide/rules";
 import { activeDaily, dailyFor, dailyHref, today, type Daily } from "./daily";
 
-const mapName = (id: string): T => MAPS.find((m) => m.id === id)?.name ?? { en: id, ro: id };
-const ROLE: Record<"hide" | "seek", T> = { hide: { en: "Hide", ro: "Te ascunzi" }, seek: { en: "Watchman", ro: "Paznic" } };
-const DIFF: Record<string, T> = { easy: { en: "Easy", ro: "Ușor" }, normal: { en: "Normal", ro: "Normal" }, nightmare: { en: "Nightmare", ro: "Coșmar" } };
+export const mapName = (id: string): T => MAPS.find((m) => m.id === id)?.name ?? { en: id, ro: id };
+export const ROLE: Record<"hide" | "seek", T> = { hide: { en: "Hide", ro: "Te ascunzi" }, seek: { en: "Watchman", ro: "Paznic" } };
+export const DIFF: Record<string, T> = { easy: { en: "Easy", ro: "Ușor" }, normal: { en: "Normal", ro: "Normal" }, nightmare: { en: "Nightmare", ro: "Coșmar" } };
 
 // ce cere provocarea, intr-un rand
 export function dailyLine(d: Daily, t: ReturnType<typeof useT>) {

@@ -1,6 +1,7 @@
 // cum vrei sa fie runda: dificultatea, modificatorii (ca variatorii din Outlast Trials) si modul "5 nopti" (ca la Granny)
 // alegerea ramane in browser pana o schimbi
 import type { T } from "@/lib/i18n";
+import { myKey } from "@/lib/auth/keys";
 
 export type Difficulty = "practice" | "easy" | "normal" | "nightmare";
 export type Modifier = "noNight" | "doubleTraps" | "fastSeeker" | "noRings" | "noTracker";
@@ -38,7 +39,7 @@ export const DEFAULT_SETTINGS: Settings = { difficulty: "normal", modifiers: [],
 
 export function loadSettings(): Settings {
   try {
-    const raw = JSON.parse(window.localStorage.getItem(KEY) ?? "null") as Partial<Settings> | null;
+    const raw = JSON.parse(window.localStorage.getItem(myKey(KEY)) ?? "null") as Partial<Settings> | null;
     if (!raw) return DEFAULT_SETTINGS;
     return {
       difficulty: raw.difficulty && raw.difficulty in DIFFICULTY ? raw.difficulty : "normal",
@@ -53,7 +54,7 @@ export function loadSettings(): Settings {
 
 export function saveSettings(s: Settings) {
   try {
-    window.localStorage.setItem(KEY, JSON.stringify(s));
+    window.localStorage.setItem(myKey(KEY), JSON.stringify(s));
   } catch {}
 }
 

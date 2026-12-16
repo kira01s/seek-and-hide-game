@@ -16,8 +16,8 @@ export default async function SignupPage({ searchParams }: PageProps<"/signup">)
         <h1 className="font-display text-5xl font-semibold uppercase tracking-tight text-bone">{t({ en: "Sign up", ro: "Creează cont" })}</h1>
         <p className="font-mono text-sm text-white/60">
           {t({
-            en: "You can play without one. An account is free and keeps your rounds, story and character safe on any device.",
-            ro: "Poți juca și fără cont. Contul e gratuit și îți păstrează rundele, povestea și personajul pe orice dispozitiv.",
+            en: "You need one to play. It's free, and your rounds, story and character are yours alone, on any device.",
+            ro: "Ai nevoie de el ca să joci. E gratuit, iar rundele, povestea și personajul sunt doar ale tale, pe orice dispozitiv.",
           })}
         </p>
       </header>

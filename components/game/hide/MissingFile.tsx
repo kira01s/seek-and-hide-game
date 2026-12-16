@@ -10,6 +10,7 @@ import { useProgressStore } from "../progress";
 import { chapterFor } from "../story";
 import { caseNumber, placeWords } from "./police";
 import { useHideStore } from "./store";
+import { myKey } from "@/lib/auth/keys";
 
 // ce spun cei care au scapat (unul, ales dupa nume: acelasi dosar spune mereu acelasi lucru)
 const STATEMENTS = [
@@ -38,7 +39,7 @@ export default function MissingFile({ onDone }: { onDone: () => void }) {
   // numele tau: al contului; fara cont, numele de la camera cu prietenii (acelasi pe care il vad ei); altfel "Player"
   const typed = useMemo(() => {
     try {
-      return window.localStorage.getItem("seek-and-hide:name")?.trim() || null;
+      return window.localStorage.getItem(myKey("seek-and-hide:name"))?.trim() || null;
     } catch {
       return null;
     }

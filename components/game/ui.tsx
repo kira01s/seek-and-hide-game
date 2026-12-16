@@ -319,12 +319,30 @@ export function Crosshair({ prompt }: { prompt: string | null }) {
   );
 }
 
-export function PauseOverlay({ onResume, onRestart, hint }: { onResume: () => void; onRestart?: () => void; hint: string }) {
+// a pornit deja runda asta (ai prins macar o data mouse-ul in ea)? La "Play again" si "Restart round" scena se
+// construieste din nou, iar mouse-ul nu se poate prinde in ea fara inca un click: pana atunci nu e pauza, e startul
+export function useRoundStarted(round: number, live: boolean) {
+  const [started, setStarted] = useState(-1);
+  if (live && started !== round) setStarted(round);
+  return started === round || live;
+}
+
+// fresh: runda inca n-a pornit (vezi useRoundStarted): doar "Click to start", fara meniul de pauza
+export function PauseOverlay({ onResume, onRestart, hint, fresh = false }: { onResume: () => void; onRestart?: () => void; hint: string; fresh?: boolean }) {
   const t = useT();
   const [settings, setSettings] = useState(false);
   // iesirea din runda se confirma: progresul rundei se pierde
   const [leaving, setLeaving] = useState(false);
   if (settings) return <SettingsPanel onClose={() => setSettings(false)} />;
+  if (fresh)
+    return (
+      <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-4 bg-black/40 font-mono uppercase text-white/80">
+        <button type="button" onClick={onResume} autoFocus className="absolute inset-0" aria-label={t({ en: "Click to start", ro: "Click ca să începi" })} />
+        <span className="pointer-events-none relative text-xs tracking-[0.35em] text-red-500/80">{t(level.map.name)}</span>
+        <span className="pointer-events-none relative font-display text-3xl tracking-[0.05em] text-bone">{t({ en: "Click to start", ro: "Click ca să începi" })}</span>
+        <span className="pointer-events-none relative max-w-md px-6 text-center text-[11px] normal-case tracking-[0.1em] text-white/50">{hint}</span>
+      </div>
+    );
   const item = "relative w-56 border border-white/25 px-5 py-2.5 text-[11px] tracking-[0.25em] text-white/80 hover:border-white/60 hover:text-white";
   return (
     <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-4 bg-black/60 font-mono uppercase text-white/80 backdrop-blur-[2px]">

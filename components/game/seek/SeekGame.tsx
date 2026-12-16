@@ -27,6 +27,7 @@ import {
   MovePad,
   PauseOverlay,
   lockPointer,
+  useRoundStarted,
   EndActions,
   Feed,
   Panel,
@@ -527,6 +528,8 @@ export default function SeekGame() {
   const round = useSeekStore((s) => s.round);
   const announcement = useSeekStore((s) => s.announcement);
   const paused = useSeekStore((s) => s.paused);
+  // pana prinzi mouse-ul in runda noua, pauza e de fapt startul ei
+  const started = useRoundStarted(round, (phase === "prep" || phase === "playing") && !paused);
   const prompt = useSeekStore((s) => s.prompt);
   const save = useSessionSync("seek", useSeekStore);
   const inRoom = useCoop((s) => s.room !== "");
@@ -591,6 +594,7 @@ export default function SeekGame() {
       {phase === "prep" && <CountOverlay />}
       {(phase === "prep" || phase === "playing") && paused && (
         <PauseOverlay
+          fresh={!started}
           onResume={() => lockPointer(root)}
           onRestart={() => {
             useSeekStore.getState().restart();

@@ -615,6 +615,11 @@ function SeekWorld() {
       game.addScore("precision", -200);
       played.current += MISS_COST * rules.current.battery;
       game.miss(view.id);
+      // si in mijlocul ecranului: cada (si alte ascunzatori fara capac) nu se misca deloc cand o verifici, iar randul
+      // din jurnal se pierdea; parea ca nu s-a intamplat nimic
+      // cu numele ascunzatorii in fata (la unele, "gol" e chiar "empty": iesea "Empty: empty.")
+      const empty = KIND[spot.kind].empty;
+      game.say({ en: `${spot.name.en}: ${empty.en}.`, ro: `${spot.name.ro}: ${empty.ro}.` });
       closeAt.current.set(view.id, now + 1600);
     };
     canvas.addEventListener("click", click);

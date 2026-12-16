@@ -2,6 +2,7 @@
 // daca se sperie si fug cand stai langa ei, de cate ori arunca ceva ca sa te traga in alta parte
 // alegerea ramane in browser pana o schimbi
 import type { T } from "@/lib/i18n";
+import { myKey } from "@/lib/auth/keys";
 
 export type SeekDifficulty = "easy" | "normal" | "nightmare";
 
@@ -81,7 +82,7 @@ const KEY = "seek-and-hide:seek-difficulty";
 
 export function loadSeekDifficulty(): SeekDifficulty {
   try {
-    const raw = window.localStorage.getItem(KEY);
+    const raw = window.localStorage.getItem(myKey(KEY));
     return raw && raw in SEEK_LEVELS ? (raw as SeekDifficulty) : "normal";
   } catch {
     return "normal";
@@ -90,6 +91,6 @@ export function loadSeekDifficulty(): SeekDifficulty {
 
 export function saveSeekDifficulty(d: SeekDifficulty) {
   try {
-    window.localStorage.setItem(KEY, d);
+    window.localStorage.setItem(myKey(KEY), d);
   } catch {}
 }

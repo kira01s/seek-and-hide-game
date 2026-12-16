@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/client";
 import { readSupabaseEnv } from "@/lib/supabase/env";
+import { rememberAccount } from "./keys";
 
 // contul logat acum in tab, citit din cookie-ul sesiunii (fara drum pana la server)
 // fara Supabase configurat (dezvoltare locala), nu exista cont: null
@@ -7,7 +8,9 @@ export async function currentAccount(): Promise<string | null> {
   if (!readSupabaseEnv()) return null;
   try {
     const { data } = await createClient().auth.getSession();
-    return data.session?.user.id ?? null;
+    const id = data.session?.user.id ?? null;
+    rememberAccount(id);
+    return id;
   } catch {
     return null;
   }

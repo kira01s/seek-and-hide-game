@@ -5,9 +5,9 @@ import { safeNext } from "@/lib/auth/redirect";
 
 // jocul cere cont: fara el nu se salveaza nimic (runde, progres, poveste, personaj)
 // landing-ul, paginile de login si confirmarea emailului raman deschise
-const PROTECTED = ["/play", "/personaj", "/dosar", "/cont"];
-// TEMPORAR, cat lucram la personaje: jocul, editorul si dosarul merg si fara cont. Pune false ca sa ceara iar cont
-const GUEST_ACCESS = true;
+const PROTECTED = ["/play", "/personaj", "/dosar", "/cont", "/history"];
+// true: jocul, editorul si dosarul merg si fara cont (doar pentru teste locale). Pe site: false, jocul cere cont
+const GUEST_ACCESS = false;
 const GUEST_OPEN = ["/play", "/personaj", "/dosar"];
 const AUTH_PAGES = ["/login", "/signup"];
 

@@ -54,7 +54,8 @@ export const runsWatchman = () => coop.host && coop.role === "hide" && !humanSee
 
 let channel: RealtimeChannel | null = null;
 // pentru reconectare: unde eram si cu ce nume
-let session: { map: string; code: string; name: string; id: string; joined: number; role: Role } | null = null;
+// open: camera a venit din Quick match, deci o pot gasi si straini; cele facute cu "Create a room" raman private
+let session: { map: string; code: string; name: string; id: string; joined: number; role: Role; open: boolean } | null = null;
 let retry = 0;
 let retryTimer = 0;
 // tinuta s-a schimbat (ori s-a citit abia acum din cont): ceilalti afla pe loc
@@ -79,10 +80,10 @@ export function newRoomCode() {
   return Array.from({ length: 5 }, () => abc[Math.floor(Math.random() * abc.length)]).join("");
 }
 
-export function joinRoom(map: string, code: string, name: string, role: Role = "hide") {
+export function joinRoom(map: string, code: string, name: string, role: Role = "hide", open = false) {
   if (channel) leaveRoom();
   const id = Math.random().toString(36).slice(2, 10);
-  session = { map, code, name, id, joined: Date.now(), role };
+  session = { map, code, name, id, joined: Date.now(), role, open };
   Object.assign(coop, { on: true, id, host: false, room: code, seeker: null, role });
   coop.peers.clear();
   coop.inbox.length = 0;
@@ -92,7 +93,84 @@ export function joinRoom(map: string, code: string, name: string, role: Role = "
   unwatchLook = useAppearanceStore.subscribe((now, before) => {
     if (now.look !== before.look || now.account !== before.account) announce();
   });
+  unwatchLobby?.();
+  unwatchLobby = open ? useCoop.subscribe(advertise) : null;
   connect();
+}
+
+// ---- Quick match ----
+// fiecare harta are un "hol" (un canal doar cu prezenta): camerele deschise isi anunta acolo codul, cati sunt si daca au Paznic.
+// Anunta doar cel mai vechi din camera, si doar cat runda n-a pornit si mai e loc
+type Ad = { count: number; seeker: boolean };
+const MAX_PLAYERS = 4;
+let lobby: RealtimeChannel | null = null;
+let lobbyReady = false;
+let ad: Ad | null = null;
+let adKey = "";
+let unwatchLobby: (() => void) | null = null;
+const lobbyName = (map: string) => `seekhide-lobby-${map}`;
+
+function closeLobby() {
+  const ch = lobby;
+  lobby = null;
+  lobbyReady = false;
+  ad = null;
+  adKey = "";
+  void ch?.unsubscribe();
+}
+
+function advertise() {
+  if (!session?.open) return closeLobby();
+  const s = useCoop.getState();
+  const want = s.status === "online" && !s.started && s.members[0]?.id === session.id && s.members.length < MAX_PLAYERS;
+  const next: Ad | null = want ? { count: s.members.length, seeker: s.seeker !== null } : null;
+  const key = next ? `${next.count}-${next.seeker}` : "";
+  if (key === adKey) return;
+  if (!next) return closeLobby();
+  adKey = key;
+  ad = next;
+  if (lobby) {
+    if (lobbyReady) void lobby.track(ad);
+    return;
+  }
+  const ch = createClient().channel(lobbyName(session.map), { config: { presence: { key: session.code } } });
+  lobby = ch;
+  ch.subscribe((status) => {
+    if (lobby !== ch) return;
+    lobbyReady = status === "SUBSCRIBED";
+    if (lobbyReady && ad) void ch.track(ad);
+  });
+}
+
+// cauta o camera deschisa cu loc (pentru Paznic: una fara Paznic); ia pe cea mai plina, ca runda sa porneasca mai repede.
+// Daca nu e niciuna, face una noua (o vor gasi urmatorii)
+export function quickMatch(map: string, role: Role): Promise<string> {
+  return new Promise((resolve) => {
+    let ch: RealtimeChannel;
+    try {
+      ch = createClient().channel(lobbyName(map));
+    } catch {
+      return resolve(newRoomCode());
+    }
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      const rooms = Object.entries(ch.presenceState<Ad>())
+        .map(([code, metas]) => ({ code, ...metas[metas.length - 1] }))
+        .filter((r) => r.count > 0 && r.count < MAX_PLAYERS && !(role === "seek" && r.seeker));
+      rooms.sort((a, b) => b.count - a.count);
+      void ch.unsubscribe();
+      resolve(rooms[0]?.code ?? newRoomCode());
+    };
+    // prima sincronizare aduce tot holul; o mica pauza in caz ca vine in bucati
+    ch.on("presence", { event: "sync" }, () => window.setTimeout(finish, 300));
+    ch.subscribe((status) => {
+      if (status === "SUBSCRIBED") window.setTimeout(finish, 1500);
+      else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") finish();
+    });
+    window.setTimeout(finish, 4000);
+  });
 }
 
 // se leaga la canal; daca pica (internet, laptop adormit), incearca din nou, tot mai rar, cu acelasi id
@@ -156,6 +234,9 @@ function connect() {
 
 export function leaveRoom() {
   session = null;
+  unwatchLobby?.();
+  unwatchLobby = null;
+  closeLobby();
   unwatchLook?.();
   unwatchLook = null;
   window.clearTimeout(retryTimer);

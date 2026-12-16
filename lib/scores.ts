@@ -27,6 +27,35 @@ export async function postScore(row: { map: string; mode: "hide" | "seek"; diffi
   }
 }
 
+// rundele tale, cele mai noi intai; before: pentru pagina urmatoare (data ultimei runde de pe pagina curenta)
+export type HistoryRow = { map: string; mode: "hide" | "seek"; difficulty: string; score: number; grade: string; won: boolean; daily: string | null; created_at: string };
+export type History = { status: "ok"; rows: HistoryRow[] } | { status: "guest" } | { status: "off" };
+export async function myHistory(before: string | null = null, limit = 30): Promise<History> {
+  if (!readSupabaseEnv()) return { status: "off" };
+  if (!(await currentAccount())) return { status: "guest" };
+  try {
+    const { data, error } = await createClient().rpc("my_history", { p_limit: limit, p_before: before });
+    if (error) return { status: "off" };
+    return { status: "ok", rows: (data ?? []) as HistoryRow[] };
+  } catch {
+    return { status: "off" };
+  }
+}
+
+// contul tau e suspendat din /admin? (fara cont, fara Supabase sau fara migratie: nu)
+export async function banStatus(): Promise<{ banned: boolean; reason: string }> {
+  const none = { banned: false, reason: "" };
+  if (!readSupabaseEnv() || !(await currentAccount())) return none;
+  try {
+    const { data, error } = await createClient().rpc("is_banned");
+    const r = Array.isArray(data) ? data[0] : null;
+    if (error || !r) return none;
+    return { banned: Boolean(r.banned), reason: typeof r.reason === "string" ? r.reason : "" };
+  } catch {
+    return none;
+  }
+}
+
 // cei mai buni (cate un rand de jucator); null: clasamentul nu e disponibil
 export async function topScores(board: Board, limit = 20): Promise<ScoreRow[] | null> {
   if (!readSupabaseEnv()) return null;

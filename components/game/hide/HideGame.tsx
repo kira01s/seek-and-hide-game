@@ -53,6 +53,7 @@ import {
   MovePad,
   PauseOverlay,
   lockPointer,
+  useRoundStarted,
   EndActions,
   Feed,
   Panel,
@@ -1313,6 +1314,8 @@ export default function HideGame() {
   const announcement = useHideStore((s) => s.announcement);
   const setHolding = useHideStore((s) => s.setHolding);
   const paused = useHideStore((s) => s.paused);
+  // pana prinzi mouse-ul in runda noua, pauza e de fapt startul ei
+  const started = useRoundStarted(round, (phase === "prep" || phase === "playing") && !paused);
   const spectating = useHideStore((s) => s.spectating);
   const prompt = useHideStore((s) => s.prompt);
   const save = useSessionSync("hide", useHideStore);
@@ -1423,6 +1426,7 @@ export default function HideGame() {
       )}
       {(phase === "prep" || phase === "playing") && paused && (
         <PauseOverlay
+          fresh={!started}
           onResume={() => lockPointer(root)}
           onRestart={() => {
             useHideStore.getState().restart();

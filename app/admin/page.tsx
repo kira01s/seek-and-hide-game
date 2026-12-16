@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Admin", robots: { index: false, foll
 
 export default function AdminPage() {
   return (
-    <DocPage kicker="Admin" title="Errors & performance">
+    <DocPage kicker="Admin" title="Players, scores & performance">
       <AdminView />
     </DocPage>
   );

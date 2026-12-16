@@ -15,6 +15,7 @@ import { useProgressStore } from "./progress";
 import { CoopSetup } from "./net/CoopPanel";
 import SettingsPanel from "./SettingsPanel";
 import Tips from "./Tips";
+import { banStatus } from "@/lib/scores";
 
 // three.js e greu: se incarca doar cand chiar intri in joc
 function Loading() {
@@ -168,8 +169,19 @@ export default function PlayRouter() {
   useEffect(() => {
     void hydrateProgress();
   }, [hydrateProgress]);
+  // contul suspendat din /admin nu mai intra in joc (fara cont sau fara Supabase: se joaca normal)
+  const [ban, setBan] = useState<{ banned: boolean; reason: string } | null>(null);
+  useEffect(() => {
+    let live = true;
+    void banStatus().then((b) => live && setBan(b));
+    return () => {
+      live = false;
+    };
+  }, []);
   const role = params.get("rol");
   const loc = params.get("loc");
+
+  if (ban?.banned) return <Suspended reason={ban.reason} />;
 
   // prima data in joc: povestea, peste alegerea locatiei
   if (!loc)
@@ -196,6 +208,27 @@ export default function PlayRouter() {
   if (role === "hide") return <HideGame key={map.id} />;
 
   return <RoleChoice map={map} />;
+}
+
+// contul a fost suspendat de un admin: de ce, si ce poti face
+function Suspended({ reason }: { reason: string }) {
+  const t = useT();
+  return (
+    <Shell
+      label={t({ en: "Account", ro: "Cont" })}
+      title={t({ en: "Account suspended", ro: "Cont suspendat" })}
+      lead={t({ en: "An admin has suspended this account, so it can't play or post scores for now.", ro: "Un admin a suspendat contul, așa că deocamdată nu poate juca și nu poate trimite punctaje." })}
+    >
+      {reason && (
+        <p className="border border-red-600/50 bg-red-950/30 p-4 text-sm text-white/75">
+          {t({ en: "Reason", ro: "Motiv" })}: {reason}
+        </p>
+      )}
+      <Link href="/cont" className="inline-block border border-white/25 px-4 py-2.5 font-mono text-xs uppercase tracking-[0.25em] text-white/70 hover:border-white">
+        {t({ en: "Your account", ro: "Contul tău" })} →
+      </Link>
+    </Shell>
+  );
 }
 
 // cine esti in runda asta: alegi rolul (nu porneste nimic), apoi cum joci (singur, cu boti, sau cu prietenii), apoi Joaca

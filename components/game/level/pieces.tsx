@@ -96,6 +96,12 @@ function MannequinPiece({ spot, occupied, showFigure }: PieceProps) {
   return (
     <group ref={body}>
       <Person look={MANNEQUIN} eyes={occupied && showFigure ? eyes : undefined} seed={spot.rank} speed={0} />
+      {/* razele luminii trec prin oameni (Character): manechinul, facut ca un om, nu iesea niciodata luminat
+          ("prea intuneric" din orice parte). Un corp simplu, nedesenat, pe care il prind razele */}
+      <mesh position={[0, 0.88, 0]}>
+        <boxGeometry args={[0.45, 1.75, 0.3]} />
+        <meshBasicMaterial visible={false} />
+      </mesh>
     </group>
   );
 }

@@ -1,8 +1,9 @@
 "use client";
-// prima ta runda intr-un rol: pasii unul cate unul, apoi te lasa in pace (o singura data, ramane tinut minte in browser)
+// prima ta runda intr-un rol: pasii unul cate unul, apoi te lasa in pace (o singura data, ramane tinut minte in browser, pentru fiecare cont)
 // fiecare pas se termina cand faci ce cere (sau dupa o vreme); dupa final sau Skip nu mai apare
 import { useEffect, useRef, useState } from "react";
 import type { Phase } from "./ui";
+import { myKey } from "@/lib/auth/keys";
 
 export type GuideStep<S> = { text: () => string; done: (s: S, secs: number) => boolean };
 
@@ -11,14 +12,14 @@ export default function Guide<S extends { phase: Phase; paused: boolean }>({ id,
   const since = useRef(0);
   const finish = () => {
     try {
-      window.localStorage.setItem(id, "1");
+      window.localStorage.setItem(myKey(id), "1");
     } catch {}
     setStep(null);
   };
 
   useEffect(() => {
     try {
-      if (window.localStorage.getItem(id)) return;
+      if (window.localStorage.getItem(myKey(id))) return;
     } catch {
       return;
     }

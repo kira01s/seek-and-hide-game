@@ -2,6 +2,8 @@
 
 A hide-and-seek horror game that runs in the browser. One Watchman with an old brass lantern, three hiders, five dark places. Outlast the light and you go home. Get found, and you disappear.
 
+**Play it:** [seek-and-hide-game.vercel.app](https://seek-and-hide-game.vercel.app) (free account required)
+
 ![The Watchman searching the bedroom wardrobe](public/site/gameplay-seek.jpg)
 
 ## The game
@@ -21,9 +23,12 @@ A hide-and-seek horror game that runs in the browser. One Watchman with an old b
 
 - Five locations: Home, The Abandoned House, The School, The Diner and The Woods
 - Two modes, Hide and Seek, against bots that run, sneak and make noise like real players
-- Co-op rooms: send friends a link, one of you hunts and the others hide
+- Co-op rooms: send friends a link, one of you hunts and the others hide, with proximity voice chat
+- Quick match: drops you into an open room with free space on the map you picked, or opens a new one
 - A character editor: one look for hiding, another for when you take the lantern
 - Accounts with saved progress: level, XP, weekly challenges, a daily challenge and the best grade on every map
+- A match history with your rounds, win rate and best score
+- An admin page: player bans, removing fake scores, browser errors and performance per map and graphics card
 - A leaderboard, a case file with everything you have found, and an intro film rendered in Blender
 - Works on phones too, with on-screen controls; English and Romanian
 
@@ -32,7 +37,7 @@ A hide-and-seek horror game that runs in the browser. One Watchman with an old b
 - [Next.js](https://nextjs.org) 16 (App Router) and React 19
 - [Three.js](https://threejs.org) through [React Three Fiber](https://r3f.docs.pmnd.rs), drei and postprocessing for the 3D scenes
 - [Zustand](https://zustand.docs.pmnd.rs) for game state, [Motion](https://motion.dev) for the page animations
-- [Supabase](https://supabase.com) (PostgreSQL, Auth, Row Level Security) for accounts, progress and the leaderboard
+- [Supabase](https://supabase.com) (PostgreSQL, Auth, Row Level Security) for accounts, progress and the leaderboard; Supabase Realtime (WebSockets) and WebRTC for co-op rooms and voice
 
 ## Running it locally
 

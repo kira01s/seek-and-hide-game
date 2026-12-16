@@ -2,14 +2,15 @@
 // cu prietenii: faci o camera (primesti un cod si un link) sau intri cu codul primit
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { joinRoom, leaveRoom, newRoomCode, useCoop, type Role } from "./coop";
+import { joinRoom, leaveRoom, newRoomCode, quickMatch, useCoop, type Role } from "./coop";
 import { setMuted, startVoice, stopVoice } from "./voice";
 import { currentUsername } from "@/lib/auth/account";
+import { myKey } from "@/lib/auth/keys";
 
 const NAME_KEY = "seek-and-hide:name";
 const readName = () => {
   try {
-    return window.localStorage.getItem(NAME_KEY) ?? "";
+    return window.localStorage.getItem(myKey(NAME_KEY)) ?? "";
   } catch {
     return "";
   }
@@ -20,6 +21,7 @@ export function CoopSetup({ mapId, role }: { mapId: string; role: Role }) {
   const router = useRouter();
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
+  const [searching, setSearching] = useState(false);
   // numele: cel salvat din camera trecuta, altfel numele de cod al contului (citite in browser, dupa afisare)
   useEffect(() => {
     let live = true;
@@ -35,12 +37,17 @@ export function CoopSetup({ mapId, role }: { mapId: string; role: Role }) {
       live = false;
     };
   }, []);
-  const go = (room: string) => {
+  const go = (room: string, open = false) => {
     const n = name.trim().slice(0, 16) || `Player ${Math.floor(Math.random() * 90 + 10)}`;
     try {
-      window.localStorage.setItem(NAME_KEY, n);
+      window.localStorage.setItem(myKey(NAME_KEY), n);
     } catch {}
-    router.push(`/play?loc=${mapId}&rol=${role}&room=${room}`);
+    router.push(`/play?loc=${mapId}&rol=${role}&room=${room}${open ? "&open=1" : ""}`);
+  };
+  // Quick match: o camera deschisa cu loc liber pe harta asta, sau una noua pe care o gasesc urmatorii
+  const quick = async () => {
+    setSearching(true);
+    go(await quickMatch(mapId, role), true);
   };
   return (
     <div className="space-y-4">
@@ -59,8 +66,11 @@ export function CoopSetup({ mapId, role }: { mapId: string; role: Role }) {
           className="w-full border border-white/20 bg-black/50 px-3 py-2 font-mono text-sm text-white placeholder:text-white/30 focus:border-white/50 focus:outline-none"
         />
       </label>
-      <button type="button" onClick={() => go(newRoomCode())} className="w-full bg-red-600 px-4 py-3 font-mono text-xs uppercase tracking-[0.25em] text-white hover:bg-red-500">
-        Create a room →
+      <button type="button" onClick={quick} disabled={searching} className="w-full bg-red-600 px-4 py-3 font-mono text-xs uppercase tracking-[0.25em] text-white hover:bg-red-500 disabled:opacity-60">
+        {searching ? "Looking for a room…" : "Quick match →"}
+      </button>
+      <button type="button" onClick={() => go(newRoomCode())} className="w-full border border-white/25 px-4 py-3 font-mono text-xs uppercase tracking-[0.25em] text-white/80 hover:border-white/60">
+        Create a private room
       </button>
       <form
         className="flex items-center gap-2"
@@ -97,9 +107,10 @@ export function CoopHud({ mapId, compact = false, role = "hide" }: { mapId: stri
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    const code = new URLSearchParams(window.location.search).get("room");
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get("room");
     if (!code) return;
-    joinRoom(mapId, code.toUpperCase(), readName() || `Player ${Math.floor(Math.random() * 90 + 10)}`, role);
+    joinRoom(mapId, code.toUpperCase(), readName() || `Player ${Math.floor(Math.random() * 90 + 10)}`, role, params.get("open") === "1");
     return () => {
       stopVoice();
       leaveRoom();

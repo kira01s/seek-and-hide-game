@@ -104,6 +104,12 @@ async function AccountDetails() {
         >
           {t({ en: "Customize character", ro: "Personajul meu" })} →
         </Link>
+        <Link
+          href="/history"
+          className="border border-white/20 px-4 py-2.5 text-white/70 transition hover:border-white/50"
+        >
+          {t({ en: "Match history", ro: "Istoricul rundelor" })} →
+        </Link>
       </div>
 
       <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
