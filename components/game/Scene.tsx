@@ -33,7 +33,7 @@ type SceneProps = {
 export default function Scene({ eventSource, controls = true }: SceneProps) {
   return (
     <Canvas
-      shadows
+      shadows="percentage"
       dpr={[1, 1.5]}
       camera={{ position: CAMERA_POS, fov: 62 }}
       eventSource={eventSource}

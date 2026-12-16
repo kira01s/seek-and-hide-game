@@ -12,7 +12,7 @@ const styles = {
   ghost: "border border-white/30 text-white/85 hover:border-white hover:text-white",
 };
 
-export default function EnterLink({ href = "/play", children = "Intră", variant = "primary" }: EnterLinkProps) {
+export default function EnterLink({ href = "/play", children = "Play", variant = "primary" }: EnterLinkProps) {
   return (
     <Link
       href={href}

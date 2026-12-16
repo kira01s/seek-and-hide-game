@@ -1,12 +1,14 @@
 "use client";
 // botii care merg pe hol: de la usa la ascunzatoare, sau dintr-o ascunzatoare in alta
 // nu se teleporteaza: ii poti vedea in lumina si le auzi pasii
-import { useRef } from "react";
+import { Suspense, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
-import { Figure } from "../world";
-import { thud } from "../audio";
+import { Character, type Action } from "../character/Character";
+import { lookFor, renderHider } from "../character/look";
+import { footstep } from "../audio";
 import { spotSound } from "./kinds";
+import { newWarm, warmHidden } from "../warm";
 import { entryPoint, planPath, spotById } from "./level";
 import type { Spot } from "./types";
 
@@ -21,12 +23,14 @@ export type Walk = {
   stepAt: number;
   // cat de tare calca
   loud: number;
+  // fuge (la numaratoare) sau se furiseaza aplecat (cand se muta)
+  pace: "jog" | "sneak";
 };
 
 // pe la usi, pe drumurile locatiei, pana in fata ascunzatorii
-export function startWalk(x: number, z: number, to: Spot, { wait = 0, loud = 0.1 } = {}): Walk {
+export function startWalk(x: number, z: number, to: Spot, { wait = 0, loud = 0.1, pace = "sneak" as Walk["pace"] } = {}): Walk {
   const [ex, ez] = entryPoint(to);
-  return { x, z, path: planPath(x, z, ex, ez), to: to.id, wait, stepAt: 0, loud };
+  return { x, z, path: planPath(x, z, ex, ez), to: to.id, wait, stepAt: 0, loud, pace };
 }
 
 // un pas din mers; true cand a ajuns in fata ascunzatorii
@@ -52,10 +56,12 @@ export function stepWalk(w: Walk, dt: number, speed: number, t: number) {
   }
   if (t > w.stepAt) {
     w.stepAt = t + 0.75 / Math.max(0.5, speed);
-    thud(w.x, w.z, w.loud);
+    footstep(w.x, w.z, w.loud);
   }
   if (w.path.length) return false;
-  spotSound(spotById(w.to).kind, w.x, w.z, 0.45);
+  // sunetul ascunzatorii in care intra (la telefon, de pilda, nu e nicio ascunzatoare)
+  const spot = spotById(w.to) as ReturnType<typeof spotById> | undefined;
+  if (spot) spotSound(spot.kind, w.x, w.z, 0.45);
   return true;
 }
 
@@ -65,36 +71,44 @@ function heading(w: Walk) {
   return next ? Math.atan2(next[0] - w.x, next[1] - w.z) : 0;
 }
 
-// cate o silueta pentru fiecare bot; se vede doar cat merge
-export function Walkers({ names, walks }: { names: string[]; walks: React.RefObject<Map<string, Walk>> }) {
-  const bodies = useRef(new Map<string, THREE.Group>());
+// un bot pe drum: se vede doar cat merge
+function Walker({ name, walks }: { name: string; walks: React.RefObject<Map<string, Walk>> }) {
+  const body = useRef<THREE.Group>(null);
+  const action = useRef<Action>("crouchWalk");
+  const look = useMemo(() => renderHider(lookFor(name)), [name]);
 
-  useFrame(({ clock }) => {
-    for (const name of names) {
-      const body = bodies.current.get(name);
-      if (!body) continue;
-      const w = walks.current.get(name);
-      body.visible = Boolean(w && w.wait <= 0);
-      if (!w || !body.visible) continue;
-      body.position.set(w.x, Math.abs(Math.sin(clock.elapsedTime * 7)) * 0.03, w.z);
-      body.rotation.y = heading(w);
+  // cat sta ascuns, placa video il primeste totusi (vezi warm.ts): altfel iesirea din ascunzatoare sacadeaza
+  const warm = useRef(newWarm());
+  useFrame(() => {
+    const g = body.current;
+    if (!g) return;
+    const w = walks.current.get(name);
+    const out = Boolean(w && w.wait <= 0);
+    if (!out) {
+      warmHidden(g, warm.current);
+      return;
     }
+    g.visible = true;
+    if (!w) return;
+    g.position.set(w.x, 0, w.z);
+    g.rotation.y = heading(w);
+    action.current = w.pace === "jog" ? "jog" : "crouchWalk";
   });
 
   return (
+    <group ref={body} visible={false}>
+      <Suspense fallback={null}>
+        <Character look={look} actionRef={action} />
+      </Suspense>
+    </group>
+  );
+}
+
+export function Walkers({ names, walks }: { names: string[]; walks: React.RefObject<Map<string, Walk>> }) {
+  return (
     <>
       {names.map((name) => (
-        <group
-          key={name}
-          visible={false}
-          ref={(g) => {
-            if (g) bodies.current.set(name, g);
-            else bodies.current.delete(name);
-          }}
-        >
-          {/* merg aplecati, ca sa nu-i vezi */}
-          <Figure position={[0, 0, 0]} rotationY={0} crouch />
-        </group>
+        <Walker key={name} name={name} walks={walks} />
       ))}
     </>
   );

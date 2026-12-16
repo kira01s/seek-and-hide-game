@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import PlayRouter from "@/components/game/PlayRouter";
 
-export const metadata: Metadata = { title: "În casă · SEEK & HIDE" };
+export const metadata: Metadata = { title: "Play" };
 
 export default function PlayPage() {
   return (
@@ -11,7 +11,7 @@ export default function PlayPage() {
       <Suspense
         fallback={
           <p className="flex h-full items-center justify-center font-mono text-xs uppercase tracking-[0.35em] text-white/40">
-            Se deschide ușa…
+            …
           </p>
         }
       >

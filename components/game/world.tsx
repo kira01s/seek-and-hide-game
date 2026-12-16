@@ -4,6 +4,7 @@ import { useMemo, useRef, type Ref, type RefObject } from "react";
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Sparkles } from "@react-three/drei";
+import { prefs } from "./prefs";
 
 export const CAMERA_POS: [number, number, number] = [0, 1.6, 4.5];
 export const LOOK_AT: [number, number, number] = [0, 1.2, -4];
@@ -16,7 +17,7 @@ const END_Z = -13;
 
 const FULL_INTENSITY = 220;
 // in mana ta lucrurile sunt aproape: lumina mai blanda, care scade mai lin cu distanta
-const HAND_INTENSITY = 32;
+const HAND_INTENSITY = 44;
 const HAND_DECAY = 1.3;
 
 
@@ -30,6 +31,9 @@ type FlashlightProps = {
   mode?: RefObject<FlashlightMode>;
   // in mana ta: bate unde te uiti, nu unde e mouse-ul
   centered?: boolean;
+  // cat e pana la peretele din fata (metri): lipit de perete, pata de lumina se arde in alb, iar purecii si stralucirea
+  // de peste ea arata ca o defectiune. Aproape de perete, lumina scade (ca ochiul care se obisnuieste)
+  reach?: () => number;
 };
 
 export type FlashlightMode = { on: boolean; focus: boolean };
@@ -37,9 +41,10 @@ export type FlashlightMode = { on: boolean; focus: boolean };
 const WIDE_ANGLE = 0.38;
 const FOCUS_ANGLE = 0.22;
 
-export function Flashlight({ lightRef, autoSearch = true, power, mode, centered = false }: FlashlightProps) {
+export function Flashlight({ lightRef, autoSearch = true, power, mode, centered = false, reach }: FlashlightProps) {
   const light = useRef<THREE.SpotLight>(null);
-  const { camera, pointer } = useThree();
+  const camera = useThree((s) => s.camera);
+  const pointer = useThree((s) => s.pointer);
 
   const raycaster = useMemo(() => new THREE.Raycaster(), []);
   const floor = useMemo(() => new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), []);
@@ -79,13 +84,14 @@ export function Flashlight({ lightRef, autoSearch = true, power, mode, centered 
       flicker.current.until = t + 0.25 + Math.random() * 0.35;
       flicker.current.next = t + (low ? 0.6 + Math.random() * 1.4 : 5 + Math.random() * 6);
     }
-    const flickering = t < flicker.current.until;
+    const flickering = t < flicker.current.until && !prefs().reduceFlicker;
     const on = mode?.current.on ?? true;
     const focus = mode?.current.focus ?? false;
     l.angle += ((focus ? FOCUS_ANGLE : WIDE_ANGLE) - l.angle) * 0.2;
     l.distance = focus ? 28 : 22;
-    const base = charge <= 0 || !on ? 0 : (centered ? HAND_INTENSITY : FULL_INTENSITY) * (focus ? 1.6 : 1) * (0.55 + 0.45 * charge);
-    l.intensity = flickering ? base * (0.25 + Math.random() * 0.4) : base;
+    const base = charge <= 0 || !on ? 0 : (centered ? HAND_INTENSITY : FULL_INTENSITY) * (focus ? 1.6 : 1) * (0.7 + 0.3 * charge);
+    const near = reach ? THREE.MathUtils.clamp((reach() - 0.15) / 1.4, 0.2, 1) : 1;
+    l.intensity = (flickering ? base * (0.25 + Math.random() * 0.4) : base) * near * near;
   });
 
   return (
@@ -264,16 +270,58 @@ export function Hallway() {
 }
 
 // praf care pluteste prin lumina
-export function Dust() {
+// follow: praful pluteste in jurul camerei, oriunde ai merge (in joc); altfel sta pe hol (in hero)
+export function Dust({ follow = false }: { follow?: boolean }) {
+  const group = useRef<THREE.Group>(null);
+  const camera = useThree((s) => s.camera);
+  useFrame(() => {
+    if (follow && group.current) group.current.position.set(camera.position.x, 0, camera.position.z - 2);
+  });
   return (
-    <Sparkles
-      count={90}
-      scale={[HALL_WIDTH - 0.5, HALL_HEIGHT - 0.4, 9]}
-      position={[0, HALL_HEIGHT / 2, -2]}
-      size={1.6}
-      speed={0.25}
-      opacity={0.28}
-      color="#ffd98a"
-    />
+    <group ref={group}>
+      <Sparkles
+        count={90}
+        scale={[HALL_WIDTH - 0.5, HALL_HEIGHT - 0.4, 9]}
+        position={[0, HALL_HEIGHT / 2, follow ? 0 : -2]}
+        size={1.6}
+        speed={0.25}
+        opacity={0.28}
+        color="#ffd98a"
+      />
+    </group>
+  );
+}
+
+// conul de lumina vizibil prin praf, al unei lanterne care nu e a ta
+const BEAM_LENGTH = 9;
+const beamGeometry = new THREE.ConeGeometry(Math.tan(0.36) * BEAM_LENGTH, BEAM_LENGTH, 32, 1, true)
+  .translate(0, -BEAM_LENGTH / 2, 0)
+  .rotateX(-Math.PI / 2);
+
+export function Beam({ light }: { light: RefObject<THREE.SpotLight | null> }) {
+  const mesh = useRef<THREE.Mesh>(null);
+  const material = useRef<THREE.MeshBasicMaterial>(null);
+  useFrame(() => {
+    const l = light.current;
+    const m = mesh.current;
+    if (!l || !m || !material.current) return;
+    m.position.copy(l.position);
+    m.lookAt(l.target.position);
+    m.visible = l.intensity > 1;
+    material.current.opacity = Math.min(0.05, l.intensity / 4000);
+  });
+  return (
+    // nu e un obiect: razele de verificare trec prin el
+    <mesh ref={mesh} geometry={beamGeometry} raycast={() => null}>
+      <meshBasicMaterial
+        ref={material}
+        color="#ffe7b0"
+        transparent
+        opacity={0.05}
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+        side={THREE.DoubleSide}
+      />
+    </mesh>
   );
 }

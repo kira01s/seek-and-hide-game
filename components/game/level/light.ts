@@ -5,6 +5,9 @@ import { spotById } from "./level";
 
 // obiecte de lucru refolosite la fiecare cadru, ca sa nu alocam in bucla de randare
 const ray = new THREE.Raycaster();
+// o raza fara camera nu poate lovi sprite-uri (stralucirile): three arunca eroare, la fiecare cadru. Cu o camera oarecare
+// nu mai arunca; oricum, mai jos conteaza doar mesh-urile
+ray.camera = new THREE.PerspectiveCamera();
 const beam = new THREE.Vector3();
 const toPoint = new THREE.Vector3();
 const point = new THREE.Vector3();

@@ -1,9 +1,11 @@
 "use client";
 import { useRef } from "react";
 import EnterLink from "./EnterLink";
+import { useT } from "@/lib/i18n/client";
 
 export default function FinalCall() {
   const section = useRef<HTMLElement>(null);
+  const t = useT();
 
   // lumina urmeaza mouse-ul prin variabile CSS, fara re-render
   function move(e: React.PointerEvent<HTMLElement>) {
@@ -26,15 +28,15 @@ export default function FinalCall() {
       />
 
       <div className="relative mx-auto flex max-w-3xl flex-col items-center gap-8 text-center">
-        <p className="font-mono text-[11px] uppercase tracking-[0.45em] text-red-500/80">Ultimul avertisment</p>
+        <p className="font-mono text-[11px] uppercase tracking-[0.45em] text-red-500/80">{t({ en: "Final warning", ro: "Ultimul avertisment" })}</p>
         <h2 className="font-display text-6xl font-bold uppercase leading-[0.95] tracking-[0.02em] text-bone sm:text-8xl">
-          Lanterna e aprinsă.
+          {t({ en: "The lantern is lit.", ro: "Lanterna e aprinsă." })}
         </h2>
-        <p className="text-lg text-white/60">Bateria: 100%. Deocamdată.</p>
+        <p className="text-lg text-white/60">{t({ en: "He's already counting.", ro: "Bateria: 100%. Deocamdată." })}</p>
         <div className="mt-4 flex flex-col items-center gap-4 sm:flex-row">
-          <EnterLink>Intră în casă</EnterLink>
-          <EnterLink href="/play?mod=guest" variant="ghost">
-            Joacă fără cont
+          <EnterLink>{t({ en: "Start hiding", ro: "Intră în casă" })}</EnterLink>
+          <EnterLink href="/login?next=%2Fplay" variant="ghost">
+            {t({ en: "I already have an account", ro: "Am deja cont" })}
           </EnterLink>
         </div>
       </div>

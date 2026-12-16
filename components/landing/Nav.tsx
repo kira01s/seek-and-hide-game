@@ -2,17 +2,38 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Logo from "./Logo";
+import HomeLink from "./HomeLink";
+import { LanguageSwitch, useT } from "@/lib/i18n/client";
+import { currentAccount } from "@/lib/auth/account";
+
+// logat: drumurile spre ce e al tau, nu spre sectiunile prezentarii (care nu mai sunt pe pagina)
+const memberLinks = [
+  { href: "/personaj", label: { en: "Character", ro: "Personaj" } },
+  { href: "/dosar", label: { en: "Case file", ro: "Dosar" } },
+  { href: "/leaderboard", label: { en: "Leaderboard", ro: "Clasament" } },
+];
 
 const links = [
-  { href: "#cum-se-joaca", label: "Cum se joacă" },
-  { href: "#moduri", label: "Moduri" },
-  { href: "#roluri", label: "Roluri" },
-  { href: "#intrebari", label: "Întrebări" },
+  { href: "#nou", label: { en: "New", ro: "Nou" } },
+  { href: "#locatii", label: { en: "Locations", ro: "Locații" } },
+  { href: "#paznicul", label: { en: "The Watchman", ro: "Paznicul" } },
+  { href: "#intrebari", label: { en: "FAQ", ro: "Întrebări" } },
 ];
 
 export default function Nav() {
+  const t = useT();
   // transparenta peste hero, fundal inchis dupa ce incepi sa derulezi
   const [scrolled, setScrolled] = useState(false);
+  // logat sau nu: "Log in" sau "Account" (pagina e statica, asa ca se afla in browser)
+  const [signedIn, setSignedIn] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    void currentAccount().then((id) => alive && setSignedIn(Boolean(id)));
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -28,29 +49,40 @@ export default function Nav() {
       }`}
     >
       <nav className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-4 sm:py-5">
-        <Link href="/" aria-label="Seek & Hide — acasă" className="text-lg">
+        <HomeLink label={t({ en: "Back to the top", ro: "Înapoi sus" })} className="text-lg">
           <Logo />
-        </Link>
+        </HomeLink>
 
-        <ul className="hidden items-center gap-9 font-mono text-[11px] uppercase tracking-[0.3em] text-white/55 lg:flex">
-          {links.map((link) => (
-            <li key={link.href}>
-              <a href={link.href} className="transition hover:text-white">
-                {link.label}
-              </a>
-            </li>
-          ))}
+        <ul className="hidden items-center gap-6 whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.25em] text-white/55 xl:flex">
+          {signedIn
+            ? memberLinks.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className="transition hover:text-white">
+                    {t(link.label)}
+                  </Link>
+                </li>
+              ))
+            : links.map((link) => (
+                <li key={link.href}>
+                  <a href={link.href} className={`transition hover:text-white ${link.href === "#nou" ? "text-red-500" : ""}`}>
+                    {t(link.label)}
+                  </a>
+                </li>
+              ))}
         </ul>
 
-        <div className="flex items-center gap-5 font-mono text-[11px] uppercase tracking-[0.3em]">
-          <Link href="/login" className="text-white/60 transition hover:text-white">
-            Login
+        <div className="flex items-center gap-4 whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.25em]">
+          <LanguageSwitch className="hidden sm:flex" />
+          {!signedIn && (
+            <Link href="/dosar" className="hidden text-white/60 transition hover:text-white md:inline">
+              {t({ en: "Case file", ro: "Dosar" })}
+            </Link>
+          )}
+          <Link href={signedIn ? "/cont" : "/login"} className="text-white/60 transition hover:text-white">
+            {signedIn ? t({ en: "Account", ro: "Cont" }) : t({ en: "Log in", ro: "Login" })}
           </Link>
-          <Link
-            href="/play"
-            className="bg-bone px-4 py-2.5 font-bold text-black transition hover:bg-red-600 hover:text-white"
-          >
-            Joacă
+          <Link href="/play" className="bg-bone px-4 py-2.5 font-bold text-black transition hover:bg-red-600 hover:text-white">
+            {t({ en: "Play", ro: "Joacă" })}
           </Link>
         </div>
       </nav>

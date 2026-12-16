@@ -9,7 +9,7 @@ export function supabaseEnv() {
   const env = readSupabaseEnv();
   if (!env) {
     throw new Error(
-      "Lipsesc NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY. Copiază .env.example în .env.local și completează valorile.",
+      "Missing NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY. Copy .env.example to .env.local and fill in the values.",
     );
   }
   return env;

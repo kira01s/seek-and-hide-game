@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import EnterLink from "./EnterLink";
+import { useT } from "@/lib/i18n/client";
 
 // three.js e greu: scena se incarca separat, dupa ce textul e deja pe ecran
 const Scene = dynamic(() => import("@/components/game/Scene"), { ssr: false });
@@ -63,6 +64,7 @@ function CameraHud() {
 
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
+  const t = useT();
 
   return (
     <section ref={root} className="relative h-svh min-h-[640px] w-full overflow-hidden bg-black">
@@ -77,8 +79,17 @@ export default function Hero() {
       <CameraHud />
 
       <div className="pointer-events-none relative z-10 flex h-full flex-col items-center justify-center px-6 text-center">
+        <a
+          href="#nou"
+          className="pointer-events-auto mb-8 inline-flex items-center gap-3 border border-red-600/50 bg-black/40 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.25em] text-white/80 backdrop-blur-sm transition hover:border-red-500 hover:text-white sm:text-[11px]"
+        >
+          <span className="bg-red-600 px-1.5 py-0.5 font-bold text-white">{t({ en: "New", ro: "Nou" })}</span>
+          {t({ en: "Play with your friends", ro: "Camera lui, poliția și trei Paznici" })}
+          <span aria-hidden>→</span>
+        </a>
+
         <p className="mb-6 font-mono text-[10px] uppercase tracking-[0.3em] text-beam/80 sm:text-[11px] sm:tracking-[0.45em]">
-          Horror · Explorare<span className="hidden sm:inline"> · În browser</span>
+          {t({ en: "Hide-and-seek horror · 1 vs 3", ro: "V-ați ascunselea horror · 1 contra 3" })}<span className="hidden sm:inline"> · {t({ en: "Free in your browser", ro: "În browser" })}</span>
         </p>
 
         <h1
@@ -89,18 +100,21 @@ export default function Hero() {
         </h1>
 
         <p className="mt-8 max-w-lg text-base leading-relaxed text-white/75 sm:text-lg">
-          Casa e goală. Așa spun toți. Tu ai o lanternă, iar bateria nu ține la nesfârșit.
+          {t({
+            en: "Five places where people went missing. One of you hunts with a lantern. The rest of you hide. If he finds you, you disappear.",
+            ro: "Cinci locuri goale. Așa spun toți. Unul caută cu lanterna, trei se ascund. Și cineva ține minte unde te-ai ascuns data trecută.",
+          })}
         </p>
 
         <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row">
-          <EnterLink>Intră în casă</EnterLink>
-          <EnterLink href="#cum-se-joaca" variant="ghost">
-            Cum se joacă
+          <EnterLink>{t({ en: "Play free", ro: "Joacă gratuit" })}</EnterLink>
+          <EnterLink href="#locatii" variant="ghost">
+            {t({ en: "Explore the locations", ro: "Vezi locațiile" })}
           </EnterLink>
         </div>
 
         <p className="mt-8 hidden font-mono text-[10px] uppercase tracking-[0.35em] text-white/35 md:block">
-          Mișcă mouse-ul ca să luminezi.
+          {t({ en: "No download · Move your mouse to shine the light", ro: "Fără instalare · Mișcă mouse-ul ca să luminezi" })}
         </p>
       </div>
     </section>
