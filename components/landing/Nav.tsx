@@ -46,10 +46,11 @@ export default function Nav() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${
-        scrolled ? "border-b border-white/10 bg-black/75 backdrop-blur-md" : "border-b border-transparent"
+        // pe telefon fundalul e plin: Safari il prelungeste pana sus (sub bara de adresa), fara pagina vazuta pe deasupra
+        scrolled ? "border-b border-white/10 bg-[#0a0a0a] sm:bg-black/75 sm:backdrop-blur-md" : "border-b border-transparent"
       }`}
     >
-      <nav className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-4 sm:py-5">
+      <nav className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-5 py-2.5 sm:px-6 sm:py-5">
         <HomeLink label={t({ en: "Back to the top", ro: "Înapoi sus" })} className="text-lg">
           <Logo />
         </HomeLink>
@@ -82,7 +83,7 @@ export default function Nav() {
           <Link href={signedIn ? "/cont" : "/login"} className="text-white/60 transition hover:text-white">
             {signedIn ? t({ en: "Account", ro: "Cont" }) : t({ en: "Log in", ro: "Login" })}
           </Link>
-          <Link href="/play" className="bg-bone px-4 py-2.5 font-bold text-black transition hover:bg-red-600 hover:text-white">
+          <Link href="/play" className="bg-bone px-3 py-2 font-bold text-black transition hover:bg-red-600 hover:text-white sm:px-4 sm:py-2.5">
             {t({ en: "Play", ro: "Joacă" })}
           </Link>
         </div>
