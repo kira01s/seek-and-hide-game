@@ -42,8 +42,8 @@ export async function login(_prev: AuthState, formData: FormData): Promise<AuthS
   const t = await getT();
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
-  // fara alta destinatie, dupa login mergi direct la joc
-  const next = safeNext(formData.get("next"), "/play");
+  // fara alta destinatie, dupa login mergi pe pagina ta
+  const next = safeNext(formData.get("next"));
 
   if (!email || !password) {
     return { error: t({ en: "Enter your email and password.", ro: "Completează emailul și parola." }), fields: { email } };
@@ -61,8 +61,8 @@ export async function signup(_prev: AuthState, formData: FormData): Promise<Auth
   const username = String(formData.get("username") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
-  // contul nou merge direct la joc, daca n-a venit din alta parte
-  const next = safeNext(formData.get("next"), "/play");
+  // contul nou ajunge pe pagina lui (personajul, locurile, ce poate face), daca n-a venit dintr-un link anume
+  const next = safeNext(formData.get("next"));
   const fields = { email, username };
 
   if (!USERNAME_RE.test(username)) {
@@ -160,7 +160,7 @@ export async function updatePassword(_prev: AuthState, formData: FormData): Prom
     return { error: t(errorMessage(error.code)) };
   }
 
-  redirect("/play");
+  redirect("/");
 }
 
 export async function deleteAccount(_prev: AuthState, formData: FormData): Promise<AuthState> {

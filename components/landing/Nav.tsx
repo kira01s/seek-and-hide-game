@@ -11,6 +11,7 @@ const memberLinks = [
   { href: "/personaj", label: { en: "Character", ro: "Personaj" } },
   { href: "/dosar", label: { en: "Case file", ro: "Dosar" } },
   { href: "/leaderboard", label: { en: "Leaderboard", ro: "Clasament" } },
+  { href: "/history", label: { en: "History", ro: "Istoric" } },
 ];
 
 const links = [

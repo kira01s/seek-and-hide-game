@@ -123,6 +123,10 @@ function PlayerHome() {
           <Link href="/leaderboard" className="border border-white/25 bg-black/50 px-5 py-3.5 text-white/80 transition hover:border-white">
             {t({ en: "Leaderboard", ro: "Clasament" })}
           </Link>
+          {/* doar aici, pe pagina celui logat: rundele tale */}
+          <Link href="/history" className="border border-white/25 bg-black/50 px-5 py-3.5 text-white/80 transition hover:border-white">
+            {t({ en: "Match history", ro: "Istoric" })}
+          </Link>
         </div>
 
         <div className="grid gap-6 md:grid-cols-2">

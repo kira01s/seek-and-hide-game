@@ -163,7 +163,8 @@ export default function PlayRouter() {
   // filmul porneste o singura data: prima oara cand intri (cu contul tau, sau in browserul asta fara cont);
   // dupa aceea il revezi doar din butonul "Watch the intro". Skip / Esc il inchid
   const markIntro = useProgressStore((s) => s.markIntro);
-  const seenIntro = useProgressStore((s) => s.progress.story.intros.includes("game"));
+  // cine a mai jucat (are experienta) nu-l mai primeste singur, chiar daca a jucat inainte fara sa fie logat
+  const seenIntro = useProgressStore((s) => s.progress.story.intros.includes("game") || s.progress.xp > 0);
   const [closed, setClosed] = useState(false);
   const [replay, setReplay] = useState(false);
   useEffect(() => {
