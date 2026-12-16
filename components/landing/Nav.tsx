@@ -45,9 +45,10 @@ export default function Nav() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${
-        // pe telefon fundalul e plin: Safari il prelungeste pana sus (sub bara de adresa), fara pagina vazuta pe deasupra
-        scrolled ? "border-b border-white/10 bg-[#0a0a0a] sm:bg-black/75 sm:backdrop-blur-md" : "border-b border-transparent"
+      // pe telefon bara e mereu plina: Safari (iPhone) ii prelungeste culoarea pana sus, sub bara de adresa,
+      // altfel acolo se vede pagina care trece pe dedesubt. Pe ecrane mari: transparenta peste hero, inchisa dupa scroll
+      className={`fixed inset-x-0 top-0 z-40 border-b border-white/10 bg-[#0a0a0a] transition-colors duration-300 ${
+        scrolled ? "sm:bg-black/75 sm:backdrop-blur-md" : "sm:border-transparent sm:bg-transparent"
       }`}
     >
       <nav className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-5 py-2.5 sm:px-6 sm:py-5">
