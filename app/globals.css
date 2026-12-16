@@ -127,6 +127,14 @@ body {
   83% { transform: translate(10%, 8%); }
 }
 
+/* pe telefon grauntele stau pe loc: stratul animat peste tot ecranul ingreuna scroll-ul */
+@media (pointer: coarse) {
+  .film-overlay::before {
+    animation: none;
+    will-change: auto;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .film-overlay::before,
   .glitch,

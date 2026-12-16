@@ -86,8 +86,8 @@ export default async function Villain() {
             </h2>
             <p className="max-w-xl text-base leading-relaxed text-white/60 sm:text-lg">
               {t({
-                en: "An AI director pulls his strings. Get comfortable and he moves closer. Panic and he backs off, just long enough for you to hope.",
-                ro: "Paznicul are un regizor în spate: îl trimite mai aproape când te simți prea în siguranță și îl retrage când nu mai suporți. Fiecare rundă e alta.",
+                en: "He always seems to know how close to come. Get comfortable and he drifts nearer. Panic and he backs off, just long enough for you to hope.",
+                ro: "Parcă știe mereu cât de aproape să vină. Când te simți în siguranță, se apropie. Când intri în panică, se retrage, exact cât să mai speri.",
               })}
             </p>
           </Reveal>

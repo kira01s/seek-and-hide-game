@@ -48,7 +48,9 @@ export default function Scene({ eventSource, controls = true }: SceneProps) {
       <Lurker />
       <Dust />
 
-      <OrbitControls enabled={controls} target={LOOK_AT} />
+      {/* doar cand se poate roti: OrbitControls pune "touch-action: none" pe element chiar si oprit,
+          iar pe telefon degetul ar misca lanterna in loc sa dea scroll pagina */}
+      {controls && <OrbitControls target={LOOK_AT} />}
       <EffectComposer>
         <Bloom intensity={0.7} luminanceThreshold={0.6} mipmapBlur />
         <Vignette darkness={0.75} />

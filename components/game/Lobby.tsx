@@ -1,8 +1,9 @@
 "use client";
 // fundalul meniului (ca focul de tabara de la Dead by Daylight): tu langa foc, Paznicul in ceata
-import { Suspense, useMemo, useRef } from "react";
+import { Suspense, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame } from "@react-three/fiber";
+import { isTouch, useInView } from "./useInView";
 import { Sparkles } from "@react-three/drei";
 import { Character } from "./character/Character";
 import { DEFAULT_LOOK, renderHider, renderSeeker } from "./character/look";
@@ -93,8 +94,12 @@ export default function Lobby({ right = false }: { right?: boolean }) {
   const outfit = useAppearanceStore((s) => s.look.hider);
   const ready = useAppearanceStore((s) => s.ready);
   const mine = useMemo(() => renderHider(outfit), [outfit]);
+  // e doar fundal: nu primeste atingeri (scroll-ul trece prin el) si sta pe loc cand nu se vede
+  const [ref, inView] = useInView<HTMLDivElement>();
+  const [touch] = useState(isTouch);
   return (
-    <Canvas shadows dpr={[1, 1.25]} camera={{ position: right ? [-2, 1.45, 3.9] : [0, 1.6, 4], fov: 45 }}>
+    <div ref={ref} className="pointer-events-none h-full w-full">
+    <Canvas shadows={!touch} dpr={touch ? 1 : [1, 1.25]} frameloop={inView ? "always" : "never"} camera={{ position: right ? [-2, 1.45, 3.9] : [0, 1.6, 4], fov: 45 }}>
       <color attach="background" args={["#030405"]} />
       <fog attach="fog" args={["#030405", 3, 12]} />
       <ambientLight intensity={0.08} />
@@ -112,5 +117,6 @@ export default function Lobby({ right = false }: { right?: boolean }) {
       </Suspense>
       <Drift right={right} />
     </Canvas>
+    </div>
   );
 }

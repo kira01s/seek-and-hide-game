@@ -48,7 +48,8 @@ export default function Trailer({ member = false }: { member?: boolean }) {
 
   return (
     <section id="trailer" className="relative border-t border-white/10 bg-black px-0 py-0">
-      <div className="relative mx-auto aspect-[1280/536] max-h-[80vh] w-full max-w-7xl overflow-hidden">
+      {/* pe telefon, banda lata de cinema ar iesi o fasie subtire: acolo e mai inalta (taiata din laterale) */}
+      <div className="relative mx-auto aspect-[4/3] max-h-[80vh] w-full max-w-7xl overflow-hidden sm:aspect-[1280/536]">
         <video
           ref={video}
           src="/film/trailer.mp4"
@@ -66,15 +67,15 @@ export default function Trailer({ member = false }: { member?: boolean }) {
         {!still && line >= 0 && (
           <p
             key={line}
-            className="trailer-line pointer-events-none absolute inset-x-6 bottom-[22%] mx-auto max-w-3xl text-center text-lg font-medium leading-snug text-white sm:text-2xl"
+            className="trailer-line pointer-events-none absolute inset-x-6 bottom-[24%] mx-auto max-w-3xl text-center text-base font-medium leading-snug text-white sm:bottom-[22%] sm:text-2xl"
             style={{ animationDuration: `${LINES[line][1] - LINES[line][0]}s` }}
             aria-live="off"
           >
             {LINES[line][2]}
           </p>
         )}
-        <div className="absolute inset-x-0 bottom-6 flex justify-center">
-          <Link href="/play" className="bg-bone px-6 py-3 font-mono text-xs font-bold uppercase tracking-[0.25em] text-black transition hover:bg-red-600 hover:text-white">
+        <div className="absolute inset-x-0 bottom-4 flex justify-center sm:bottom-6">
+          <Link href="/play" className="bg-bone px-4 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-black transition hover:bg-red-600 hover:text-white sm:px-6 sm:py-3 sm:text-xs sm:tracking-[0.25em]">
             {member ? "Ready or not →" : "Play free"}
           </Link>
         </div>
